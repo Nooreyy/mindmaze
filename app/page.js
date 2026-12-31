@@ -1,6 +1,9 @@
 import Image from "next/image";
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import ChapterCard from "@/components/game/ChapterCard";
+import { chapters as allChapters } from "@/data/chapters";
+import { getChaptersForUser } from "@/lib/chapters";
+import { getVisitor } from "@/lib/session";
 
 const steps = [
   { title: "Investigate", text: "Explore the crime scene and look closely at every corner." },
@@ -9,13 +12,21 @@ const steps = [
   { title: "Accuse", text: "Name the culprit and earn your detective rank." },
 ];
 
-const chapters = [
-  { number: 1, title: "Murder Mystery", text: "A death in an old Lahore haveli.", open: true },
-  { number: 2, title: "College Campus Mystery", text: "A student disappears without a trace.", open: false },
-  { number: 3, title: "Coming Soon", text: "This case file is still sealed.", open: false },
-];
+// Check who is logged in on every visit
+export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+// Guests see the first case open and the others locked
+const guestChapters = allChapters.slice(0, 3).map((chapter) => ({
+  ...chapter,
+  state: chapter.number === 1 ? "unlocked" : "locked",
+}));
+
+export default async function HomePage() {
+  const user = await getVisitor();
+  const chapters = user
+    ? (await getChaptersForUser(user.id)).slice(0, 3)
+    : guestChapters;
+
   return (
     <main>
       {/* Hero */}
@@ -32,7 +43,9 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-linear-to-t from-ink via-transparent to-transparent" />
 
         <div className="relative mx-auto w-full max-w-6xl px-4 py-20">
-          <p className="text-lg text-ivory">Welcome, Detective</p>
+          <p className="text-lg text-ivory">
+            Welcome, {user ? user.name : "Detective"}
+          </p>
           <h1 className="mt-3 bg-linear-to-b from-ivory to-gold bg-clip-text text-6xl leading-tight text-transparent drop-shadow-[0_0_25px_rgba(201,163,92,0.45)] md:text-8xl">
             MindMaze
           </h1>
@@ -41,8 +54,8 @@ export default function HomePage() {
             truth behind every mystery.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <Button href="/register" variant="gold">
-              Begin Investigation
+            <Button href={user ? "/dashboard" : "/register"} variant="gold">
+              {user ? "Continue Investigation" : "Begin Investigation"}
             </Button>
             <Button href="/about" variant="outline">
               How to Play
@@ -70,24 +83,13 @@ export default function HomePage() {
           <h2 className="text-center text-4xl text-gold">Open the Case Files</h2>
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {chapters.map((chapter) => (
-              <Card
-                key={chapter.number}
-                className={
-                  chapter.open
-                    ? "border-gold/60 shadow-[0_0_35px] shadow-gold/20"
-                    : "opacity-70"
-                }
-              >
-                <p className="text-sm text-gold">Chapter {chapter.number}</p>
-                <h3 className="mt-2 text-2xl">{chapter.title}</h3>
-                <p className="mt-2 mb-6 text-muted">{chapter.text}</p>
-                {chapter.open ? (
-                  <Button href="/register">Play Now</Button>
-                ) : (
-                  <p className="py-3 text-muted">🔒 Locked</p>
-                )}
-              </Card>
+              <ChapterCard key={chapter.number} chapter={chapter} />
             ))}
+          </div>
+          <div className="mt-12 text-center">
+            <Button href={user ? "/dashboard" : "/login"} variant="outline">
+              {user ? "See All Case Files" : "Login to See All Cases"}
+            </Button>
           </div>
         </div>
       </section>

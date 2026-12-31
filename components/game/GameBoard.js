@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import Accusation from "@/components/game/Accusation";
 import CaseResult from "@/components/game/CaseResult";
 import EvidenceBoard from "@/components/game/EvidenceBoard";
@@ -98,6 +99,9 @@ export default function GameBoard({ chapterNumber }) {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10">
+      <Link href="/dashboard" className="mb-4 inline-block text-gold hover:underline">
+        ← Case Files
+      </Link>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-4xl md:text-5xl">{game.title}</h1>
         <p className="flex gap-6 text-lg">

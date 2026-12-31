@@ -12,6 +12,9 @@ export default function Footer() {
           <Link href="/about" className="hover:text-gold">
             How to Play
           </Link>
+          <Link href="/dashboard" className="hover:text-gold">
+            Case Files
+          </Link>
         </div>
       </div>
     </footer>

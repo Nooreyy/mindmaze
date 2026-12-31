@@ -1,6 +1,14 @@
+import { redirect } from "next/navigation";
 import AuthSlideshow from "@/components/layout/AuthSlideshow";
+import { getVisitor } from "@/lib/session";
 
-export default function AuthLayout({ children }) {
+export const dynamic = "force-dynamic";
+
+export default async function AuthLayout({ children }) {
+  // Already logged in, so there is no need for these pages
+  const user = await getVisitor();
+  if (user) redirect("/dashboard");
+
   return (
     <main className="relative flex min-h-[88vh] items-center">
       <AuthSlideshow />
