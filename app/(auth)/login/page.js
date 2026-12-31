@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { validateLogin } from "@/lib/validation";
@@ -10,6 +11,8 @@ export default function LoginPage() {
   const [values, setValues] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -17,18 +20,34 @@ export default function LoginPage() {
     setErrors({ ...errors, [name]: "" });
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const newErrors = validateLogin(values);
     setErrors(newErrors);
+    setMessage("");
 
-    if (Object.keys(newErrors).length > 0) {
-      setMessage("");
-      return;
+    if (Object.keys(newErrors).length > 0) return;
+
+    setLoading(true);
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const data = await response.json();
+
+      if (response.ok) {
+        router.push("/dashboard");
+        return;
+      }
+
+      setErrors(data.errors || {});
+      setMessage(data.message || "");
+    } catch {
+      setMessage("Cannot reach the server. Check your internet.");
     }
-
-    // The real login API will be called here
-    setMessage("Form is correct! Real login comes in the next phase.");
+    setLoading(false);
   }
 
   return (
@@ -55,13 +74,18 @@ export default function LoginPage() {
           onChange={handleChange}
           error={errors.password}
         />
-        <Button type="submit" variant="gold" className="w-full">
-          Login
+        <Button
+          type="submit"
+          variant="gold"
+          className="w-full"
+          disabled={loading}
+        >
+          {loading ? "Checking..." : "Login"}
         </Button>
       </form>
 
       {message && (
-        <p role="status" className="mt-4 text-center text-gold">
+        <p role="alert" className="mt-4 text-center text-red-400">
           {message}
         </p>
       )}

@@ -1,17 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 
 const links = [
   { href: "/", label: "Home" },
   { href: "/about", label: "How to Play" },
-  { href: "/login", label: "Login" },
 ];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  // Ask the server who is logged in, every time the page changes
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((response) => response.json())
+      .then((data) => setUser(data.user))
+      .catch(() => setUser(null));
+  }, [pathname]);
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setUser(null);
+    setOpen(false);
+    router.push("/login");
+  }
+
+  const allLinks = user
+    ? [...links, { href: "/dashboard", label: "Dashboard" }]
+    : [...links, { href: "/login", label: "Login" }];
 
   return (
     <header className="sticky top-0 z-50 border-b border-gold/20 bg-ink/80 backdrop-blur">
@@ -32,7 +54,7 @@ export default function Navbar() {
         <div
           className={`${open ? "flex" : "hidden"} w-full flex-col gap-4 pt-4 md:flex md:w-auto md:flex-row md:items-center md:gap-8 md:pt-0`}
         >
-          {links.map((link) => (
+          {allLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -42,9 +64,15 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
-          <Button href="/register" onClick={() => setOpen(false)}>
-            Register
-          </Button>
+          {user ? (
+            <Button variant="outline" onClick={handleLogout}>
+              Logout
+            </Button>
+          ) : (
+            <Button href="/register" onClick={() => setOpen(false)}>
+              Register
+            </Button>
+          )}
         </div>
       </nav>
     </header>
