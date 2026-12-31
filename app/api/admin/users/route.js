@@ -12,7 +12,7 @@ export async function GET() {
 
     await connectDB();
     const users = await User.find()
-      .select("name email role createdAt")
+      .select("name email role assignedChapters createdAt")
       .sort({ createdAt: -1 });
 
     return Response.json({ users });

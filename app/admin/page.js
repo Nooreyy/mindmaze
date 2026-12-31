@@ -1,5 +1,6 @@
 import UserManager from "@/components/admin/UserManager";
 import Button from "@/components/ui/Button";
+import { getCaseList } from "@/data/cases";
 import { requireRole } from "@/lib/session";
 
 export default async function AdminPage() {
@@ -13,7 +14,7 @@ export default async function AdminPage() {
         Manage Clues
       </Button>
 
-      <UserManager currentUserId={admin.id} />
+      <UserManager currentUserId={admin.id} chapters={getCaseList()} />
     </main>
   );
 }

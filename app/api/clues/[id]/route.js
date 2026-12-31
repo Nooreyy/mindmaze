@@ -1,18 +1,19 @@
 import { canManageClues, isStoryClue, readClueForm } from "@/lib/clues";
+import { connectDB } from "@/lib/db";
 import Clue from "@/models/Clue";
 import Progress from "@/models/Progress";
 
 // Update: change one clue
 export async function PUT(request, { params }) {
   try {
-    if (!(await canManageClues())) {
-      return Response.json({ message: "Not allowed" }, { status: 403 });
-    }
-
+    await connectDB();
     const { id } = await params;
     const clue = await Clue.findById(id);
     if (!clue) {
       return Response.json({ message: "Clue not found" }, { status: 404 });
+    }
+    if (!(await canManageClues(clue.chapterNumber))) {
+      return Response.json({ message: "Not allowed" }, { status: 403 });
     }
 
     const body = await request.json();
@@ -39,14 +40,14 @@ export async function PUT(request, { params }) {
 // Delete: remove one clue
 export async function DELETE(request, { params }) {
   try {
-    if (!(await canManageClues())) {
-      return Response.json({ message: "Not allowed" }, { status: 403 });
-    }
-
+    await connectDB();
     const { id } = await params;
     const clue = await Clue.findById(id);
     if (!clue) {
       return Response.json({ message: "Clue not found" }, { status: 404 });
+    }
+    if (!(await canManageClues(clue.chapterNumber))) {
+      return Response.json({ message: "Not allowed" }, { status: 403 });
     }
     if (isStoryClue(clue)) {
       return Response.json(

@@ -16,6 +16,7 @@ const userSchema = new mongoose.Schema(
       enum: ["user", "worker", "admin"],
       default: "user",
     },
+    assignedChapters: { type: [Number], default: [] }, // only for workers
     avatarUrl: { type: String, default: "" },
     totalScore: { type: Number, default: 0 },
   },

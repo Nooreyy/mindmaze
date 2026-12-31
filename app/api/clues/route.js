@@ -6,12 +6,11 @@ import Clue from "@/models/Clue";
 // Read: get all clues of one chapter, for example /api/clues?chapter=1
 export async function GET(request) {
   try {
-    if (!(await canManageClues())) {
-      return Response.json({ message: "Not allowed" }, { status: 403 });
-    }
-
     const { searchParams } = new URL(request.url);
     const chapterNumber = Number(searchParams.get("chapter"));
+    if (!(await canManageClues(chapterNumber))) {
+      return Response.json({ message: "Not allowed" }, { status: 403 });
+    }
     if (!getCase(chapterNumber)) {
       return Response.json({ message: "Chapter not found" }, { status: 404 });
     }
@@ -32,12 +31,11 @@ export async function GET(request) {
 // Create: add a new clue
 export async function POST(request) {
   try {
-    if (!(await canManageClues())) {
-      return Response.json({ message: "Not allowed" }, { status: 403 });
-    }
-
     const body = await request.json();
     const chapterNumber = Number(body.chapterNumber);
+    if (!(await canManageClues(chapterNumber))) {
+      return Response.json({ message: "Not allowed" }, { status: 403 });
+    }
     if (!getCase(chapterNumber)) {
       return Response.json({ message: "Chapter not found" }, { status: 404 });
     }
