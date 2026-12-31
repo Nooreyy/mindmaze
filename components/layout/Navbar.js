@@ -34,6 +34,7 @@ export default function Navbar() {
   const allLinks = [...links];
   if (!user) allLinks.push({ href: "/login", label: "Login" });
   if (user) allLinks.push({ href: "/dashboard", label: "Dashboard" });
+  if (user) allLinks.push({ href: "/profile", label: "Profile" });
   if (user?.role === "worker") allLinks.push({ href: "/worker", label: "Worker" });
   if (user?.role === "admin") allLinks.push({ href: "/admin", label: "Admin" });
 

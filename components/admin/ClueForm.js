@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import ImageUpload from "@/components/ui/ImageUpload";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { validateClue } from "@/lib/validation";
@@ -12,6 +13,7 @@ export default function ClueForm({ clue, chapter, onSave, onCancel }) {
     title: clue?.title || "",
     description: clue?.description || "",
     type: clue?.type || "Object",
+    image: clue?.image || "",
     scene: clue ? clue.scene : chapter.scenes[0].key,
     x: clue?.x ?? 50,
     y: clue?.y ?? 50,
@@ -82,6 +84,36 @@ export default function ClueForm({ clue, chapter, onSave, onCancel }) {
           <option value="Object">Object</option>
           <option value="Document">Document</option>
         </Input>
+
+        <div>
+          <p className="mb-2 text-sm text-muted">Picture (optional)</p>
+          {values.image && (
+            <div className="mb-3 flex items-center gap-4">
+              <Image
+                src={values.image}
+                alt="Picture of this clue"
+                width={120}
+                height={80}
+                className="h-20 w-30 rounded-lg border border-gold/30 object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setValues({ ...values, image: "" })}
+                className="cursor-pointer text-red-400 hover:underline"
+              >
+                Remove
+              </button>
+            </div>
+          )}
+          <ImageUpload
+            action="/api/upload"
+            onUpload={(url) => setValues((old) => ({ ...old, image: url }))}
+          />
+          {errors.image && (
+            <p className="mt-2 text-sm text-red-400">{errors.image}</p>
+          )}
+        </div>
+
         <div className="flex gap-3">
           <Button type="submit" variant="gold" disabled={saving}>
             {saving ? "Saving..." : "Save Clue"}
