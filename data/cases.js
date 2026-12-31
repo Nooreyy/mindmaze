@@ -8,3 +8,12 @@ const cases = {
 export function getCase(number) {
   return cases[number];
 }
+
+// Only the safe details, for the clue form. No answers here.
+export function getCaseList() {
+  return Object.entries(cases).map(([number, story]) => ({
+    number: Number(number),
+    title: story.title,
+    scenes: story.scenes.map(({ key, name, image }) => ({ key, name, image })),
+  }));
+}

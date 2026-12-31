@@ -21,7 +21,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${bodoni.variable} ${figtree.variable}`}>
-      <body className="flex min-h-screen flex-col antialiased">
+      <body
+        suppressHydrationWarning
+        className="flex min-h-screen flex-col antialiased"
+      >
         <Navbar />
         <div className="flex-1">{children}</div>
         <Footer />

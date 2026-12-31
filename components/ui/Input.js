@@ -1,10 +1,17 @@
-export default function Input({ label, name, error, ...props }) {
+// "as" can be "input", "textarea" or "select"
+export default function Input({
+  label,
+  name,
+  error,
+  as: Field = "input",
+  ...props
+}) {
   return (
     <div>
       <label htmlFor={name} className="mb-2 block text-sm text-muted">
         {label}
       </label>
-      <input
+      <Field
         id={name}
         name={name}
         aria-invalid={Boolean(error)}
@@ -22,4 +29,3 @@ export default function Input({ label, name, error, ...props }) {
     </div>
   );
 }
- 
