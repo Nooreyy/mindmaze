@@ -31,9 +31,11 @@ export default function Navbar() {
     router.push("/login");
   }
 
-  const allLinks = user
-    ? [...links, { href: "/dashboard", label: "Dashboard" }]
-    : [...links, { href: "/login", label: "Login" }];
+  const allLinks = [...links];
+  if (!user) allLinks.push({ href: "/login", label: "Login" });
+  if (user) allLinks.push({ href: "/dashboard", label: "Dashboard" });
+  if (user?.role === "worker") allLinks.push({ href: "/worker", label: "Worker" });
+  if (user?.role === "admin") allLinks.push({ href: "/admin", label: "Admin" });
 
   return (
     <header className="sticky top-0 z-50 border-b border-gold/20 bg-ink/80 backdrop-blur">
