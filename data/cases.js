@@ -1,8 +1,10 @@
 import { chapter1 } from "@/data/chapter1";
+import { chapter2 } from "@/data/chapter2";
 
 // Add new playable chapters here
 const cases = {
   1: chapter1,
+  2: chapter2,
 };
 
 export function getCase(number) {

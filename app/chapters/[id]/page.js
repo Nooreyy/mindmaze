@@ -69,18 +69,18 @@ export default async function ChapterPage({ params }) {
       {story && (
         <section className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="text-center text-4xl text-gold">The Suspects</h2>
-          <ul className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-6">
+          <ul className="mt-10 flex flex-wrap justify-center gap-5">
             {story.suspects.map((suspect) => (
               <li
                 key={suspect.key}
-                className="group overflow-hidden rounded-xl border border-gold/25 bg-panel/60 text-center transition duration-300 hover:border-gold hover:shadow-[0_0_30px] hover:shadow-gold/30"
+                className="group w-36 overflow-hidden sm:w-40 rounded-xl border border-gold/25 bg-panel/60 text-center transition duration-300 hover:border-gold hover:shadow-[0_0_30px] hover:shadow-gold/30"
               >
                 <div className="relative aspect-4/5 overflow-hidden">
                   <Image
                     src={suspect.image}
                     alt={suspect.name}
                     fill
-                    sizes="(min-width: 1024px) 180px, 50vw"
+                    sizes="160px"
                     className="object-cover transition duration-700 group-hover:scale-105"
                   />
                 </div>

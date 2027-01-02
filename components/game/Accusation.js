@@ -25,7 +25,7 @@ export default function Accusation({ game, onAccuse }) {
   function toggle(key) {
     if (chosen.includes(key)) {
       setChosen(chosen.filter((item) => item !== key));
-    } else if (chosen.length < 2) {
+    } else if (chosen.length < game.culpritCount) {
       setChosen([...chosen, key]);
     }
   }
@@ -41,15 +41,17 @@ export default function Accusation({ game, onAccuse }) {
     <section>
       <h2 className="text-3xl text-gold">Final Accusation</h2>
       <p className="mt-2 text-muted">
-        Two people did this together. Choose both. A wrong accusation costs 100
-        points.
+        {game.culpritCount === 1
+          ? "One person did this. Choose carefully."
+          : "Two people did this together. Choose both."}{" "}
+        A wrong accusation costs 100 points.
       </p>
 
-      <ul className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-6">
+      <ul className="mt-6 flex flex-wrap justify-center gap-5">
         {game.suspects.map((suspect) => {
           const isChosen = chosen.includes(suspect.key);
           return (
-            <li key={suspect.key}>
+            <li key={suspect.key} className="w-36 sm:w-40">
               <button
                 type="button"
                 aria-pressed={isChosen}
@@ -65,7 +67,7 @@ export default function Accusation({ game, onAccuse }) {
                     src={suspect.image}
                     alt=""
                     fill
-                    sizes="(min-width: 1024px) 180px, 50vw"
+                    sizes="160px"
                     className="object-cover"
                   />
                 </span>
@@ -80,9 +82,9 @@ export default function Accusation({ game, onAccuse }) {
         <Button
           type="button"
           onClick={handleAccuse}
-          disabled={chosen.length !== 2 || sending}
+          disabled={chosen.length !== game.culpritCount || sending}
         >
-          {sending ? "Checking the evidence..." : "Accuse These Two"}
+          {sending ? "Checking the evidence..." : "Make Your Accusation"}
         </Button>
       </div>
     </section>

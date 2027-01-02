@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ClueForm from "@/components/admin/ClueForm";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -15,6 +15,9 @@ export default function ClueManager({ chapters }) {
   const [editing, setEditing] = useState(null); // null, "new" or a clue
   const [deleting, setDeleting] = useState(""); // id of the clue to confirm
 
+  // Remembers which chapter is open now
+  const openChapter = useRef(chapterNumber);
+
   const chapter = chapters.find((item) => item.number === chapterNumber);
 
   // Read
@@ -22,6 +25,8 @@ export default function ClueManager({ chapters }) {
     try {
       const response = await fetch(`/api/clues?chapter=${chapterNumber}`);
       const data = await response.json();
+      // A slow answer for an older chapter is ignored
+      if (openChapter.current !== chapterNumber) return;
       if (response.ok) setClues(data.clues);
       else setMessage(data.message);
     } catch {
@@ -94,7 +99,9 @@ export default function ClueManager({ chapters }) {
           name="chapter"
           value={chapterNumber}
           onChange={(event) => {
-            setChapterNumber(Number(event.target.value));
+            const number = Number(event.target.value);
+            openChapter.current = number;
+            setChapterNumber(number);
             setEditing(null);
             setLoading(true);
           }}
